@@ -3,35 +3,30 @@ using namespace std;
 
 struct Node { int data; Node* next; };
 
-// Helper: builds a list from an array
-Node* make(int a[], int n) {
-    Node *head = NULL, *tail = NULL;
-    for (int i = 0; i < n; i++) {
-        Node* t = new Node{a[i], NULL};
-        if (!head) head = t; else tail->next = t;
-        tail = t;
+// Task 1: Josephus problem - returns the position that survives
+int josephus(int n, int m) {
+    Node* head = new Node{1, NULL};
+    Node* tail = head;
+    for (int i = 2; i <= n; i++) { tail->next = new Node{i, NULL}; tail = tail->next; }
+    tail->next = head;                       // make the list circular
+
+    Node *prev = tail, *cur = head;
+    cout << "Killed order: ";
+    while (cur->next != cur) {
+        for (int i = 1; i < m; i++) { prev = cur; cur = cur->next; }   // skip m-1 persons
+        cout << cur->data << " ";
+        prev->next = cur->next;              // kill the m-th person
+        delete cur;
+        cur = prev->next;
     }
-    return head;
-}
-
-// Helper: prints the list
-void show(Node* h) {
-    for (; h; h = h->next) cout << h->data << " ";
     cout << endl;
-}
-
-// Task 1: display list in reverse order without changing the list
-void printReverse(Node* h) {
-    if (!h) return;
-    printReverse(h->next);
-    cout << h->data << " ";
+    return cur->data;
 }
 
 int main() {
-    int a[] = {1, 2, 3, 4, 5};
-    Node* h = make(a, 5);
-    cout << "Original: "; show(h);
-    cout << "Reverse display: "; printReverse(h); cout << endl;
-    cout << "List after: "; show(h);
+    int n = 7, m = 3;
+    cout << "N = " << n << ", M = " << m << endl;
+    int safe = josephus(n, m);
+    cout << "Safe position to survive: " << safe << endl;
     return 0;
 }
