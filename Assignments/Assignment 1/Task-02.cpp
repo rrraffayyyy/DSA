@@ -2,89 +2,75 @@
 #include <string>
 using namespace std;
 
-// Task 2: Round-robin task scheduler using circular linked list
-struct Task { string name; int priority; string status; Task* next; };
-Task *head = NULL, *current = NULL;          // current = where next search starts
+struct DNode { string data; DNode *prev, *next; };
 
-// Add a task at the end, list stays circular
-void addTask(string name, int p, string st) {
-    Task* n = new Task{name, p, st, NULL};
-    if (!head) { head = current = n; n->next = n; return; }
-    Task* t = head;
-    while (t->next != head) t = t->next;
-    t->next = n;
-    n->next = head;
+// Helper: returns the last node
+DNode* tailOf(DNode* h) {
+    while (h->next) h = h->next;
+    return h;
 }
 
-// Remove a task by name
-void removeTask(string name) {
-    if (!head) return;
-    Task *prev = head, *t = head;
-    while (prev->next != head) prev = prev->next;        // prev = last node
-    while (t->name != name) {
-        prev = t;
-        t = t->next;
-        if (t == head) { cout << "Task not found" << endl; return; }
-    }
-    if (t->next == t) { head = current = NULL; delete t; return; }   // only one task
-    if (current == t) current = t->next;
-    if (head == t) head = t->next;
-    prev->next = t->next;
+// Helper: prints the list forward
+void showD(DNode* h) {
+    for (; h; h = h->next) cout << h->data << " ";
+    cout << endl;
+}
+
+// Task 2: music playlist (navigate forward and backward)
+
+// Add a song at the end of the playlist
+void addSong(DNode*& h, string name) {
+    DNode* t = new DNode{name, NULL, NULL};
+    if (!h) { h = t; return; }
+    DNode* last = tailOf(h);
+    last->next = t;
+    t->prev = last;
+}
+
+// Move to next song
+DNode* playNext(DNode* cur) {
+    if (cur->next) return cur->next;
+    return cur;                              // already last song
+}
+
+// Move to previous song
+DNode* playPrev(DNode* cur) {
+    if (cur->prev) return cur->prev;
+    return cur;                              // already first song
+}
+
+// Display playlist from last song to first song
+void showBackward(DNode* h) {
+    for (DNode* t = tailOf(h); t; t = t->prev) cout << t->data << " ";
+    cout << endl;
+}
+
+// Remove a song by name
+void removeSong(DNode*& h, string name) {
+    DNode* t = h;
+    while (t && t->data != name) t = t->next;
+    if (!t) { cout << "Song not found" << endl; return; }
+    if (t->prev) t->prev->next = t->next; else h = t->next;
+    if (t->next) t->next->prev = t->prev;
     delete t;
 }
 
-// Get next pending task in round-robin order (skips non-pending tasks)
-Task* nextTask() {
-    if (!head) return NULL;
-    Task* start = current;
-    do {
-        Task* t = current;
-        current = current->next;
-        if (t->status == "Pending") return t;
-    } while (current != start);
-    return NULL;
-}
-
-// Display all tasks from head until we return to head
-void showTasks() {
-    if (!head) { cout << "No tasks" << endl; return; }
-    Task* t = head;
-    do {
-        cout << t->name << " | " << t->priority << " | " << t->status << endl;
-        t = t->next;
-    } while (t != head);
-}
-
-// Update status of a task by name and display it
-void updateStatus(string name, string st) {
-    if (!head) return;
-    Task* t = head;
-    do {
-        if (t->name == name) {
-            t->status = st;
-            cout << t->name << " is now " << t->status << endl;
-            return;
-        }
-        t = t->next;
-    } while (t != head);
-    cout << "Task not found" << endl;
-}
-
 int main() {
-    addTask("Task1", 1, "Pending");
-    addTask("Task2", 2, "Completed");
-    addTask("Task3", 3, "Pending");
-    cout << "All tasks:" << endl;
-    showTasks();
+    DNode* pl = NULL;
+    addSong(pl, "Song1");
+    addSong(pl, "Song2");
+    addSong(pl, "Song3");
+    cout << "Forward: "; showD(pl);
+    cout << "Backward: "; showBackward(pl);
 
-    Task* t = nextTask();
-    cout << "Next task: " << t->name << endl;
-    t = nextTask();
-    cout << "Next task: " << t->name << endl;   // Task2 is completed so it is skipped
+    DNode* playing = pl;
+    cout << "Now playing: " << playing->data << endl;
+    playing = playNext(playing);
+    cout << "Next song: " << playing->data << endl;
+    playing = playPrev(playing);
+    cout << "Previous song: " << playing->data << endl;
 
-    updateStatus("Task1", "In-Progress");
-    removeTask("Task2");
-    cout << "After changes:" << endl;
-    showTasks();
+    removeSong(pl, "Song2");
+    cout << "After removing Song2: "; showD(pl);
     return 0;
 }

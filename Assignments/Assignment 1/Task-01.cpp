@@ -1,32 +1,54 @@
 #include <iostream>
+#include <string>
 using namespace std;
 
-struct Node { int data; Node* next; };
+struct DNode { string data; DNode *prev, *next; };
 
-// Task 1: Josephus problem - returns the position that survives
-int josephus(int n, int m) {
-    Node* head = new Node{1, NULL};
-    Node* tail = head;
-    for (int i = 2; i <= n; i++) { tail->next = new Node{i, NULL}; tail = tail->next; }
-    tail->next = head;                       // make the list circular
-
-    Node *prev = tail, *cur = head;
-    cout << "Killed order: ";
-    while (cur->next != cur) {
-        for (int i = 1; i < m; i++) { prev = cur; cur = cur->next; }   // skip m-1 persons
-        cout << cur->data << " ";
-        prev->next = cur->next;              // kill the m-th person
-        delete cur;
-        cur = prev->next;
+// Helper: builds a doubly linked list from an array
+DNode* makeD(string a[], int n) {
+    DNode *head = NULL, *tail = NULL;
+    for (int i = 0; i < n; i++) {
+        DNode* t = new DNode{a[i], tail, NULL};
+        if (!head) head = t; else tail->next = t;
+        tail = t;
     }
+    return head;
+}
+
+// Helper: returns the last node
+DNode* tailOf(DNode* h) {
+    while (h->next) h = h->next;
+    return h;
+}
+
+// Helper: prints the list forward
+void showD(DNode* h) {
+    for (; h; h = h->next) cout << h->data << " ";
     cout << endl;
-    return cur->data;
+}
+
+// Helper: swaps data of two nodes (addresses stay same)
+void sw(DNode* a, DNode* b) {
+    string t = a->data;
+    a->data = b->data;
+    b->data = t;
+}
+
+// Task 1: swap first desk with last, second with second-last, ...
+void swapDesks(DNode* h) {
+    DNode *l = h, *r = tailOf(h);
+    while (l != r && l->prev != r) {
+        sw(l, r);
+        l = l->next;
+        r = r->prev;
+    }
 }
 
 int main() {
-    int n = 7, m = 3;
-    cout << "N = " << n << ", M = " << m << endl;
-    int safe = josephus(n, m);
-    cout << "Safe position to survive: " << safe << endl;
+    string names[] = {"Alice", "Bob", "Charlie", "Dana", "Eva", "Frank"};
+    DNode* h = makeD(names, 6);
+    cout << "Before: "; showD(h);
+    swapDesks(h);
+    cout << "After: "; showD(h);
     return 0;
 }
