@@ -7,85 +7,102 @@ struct Node
     Node *next;
 };
 
-class Stack
+class Queue
 {
-    Node *top;
+    Node *front;
+    Node *rear;
 
 public:
-    Stack()
+    Queue()
     {
-        top = NULL;
+        front = NULL;
+        rear = NULL;
     }
 
     bool isEmpty()
     {
-        return top == NULL;
+        return front == NULL;
     }
 
-    void push(int x)
+    void enqueue(int x)
     {
         Node *temp = new Node;
         temp->data = x;
-        temp->next = top;
-        top = temp;
+        temp->next = NULL;
+        if (rear == NULL)
+        {
+            front = temp;
+            rear = temp;
+        }
+        else
+        {
+            rear->next = temp;
+            rear = temp;
+        }
     }
 
-    int pop()
+    int dequeue()
     {
         if (isEmpty())
         {
-            cout << "Stack is empty" << endl;
+            cout << "Queue is empty" << endl;
             return -1;
         }
-        Node *temp = top;
+        Node *temp = front;
         int x = temp->data;
-        top = top->next;
+        front = front->next;
+        if (front == NULL)
+        {
+            rear = NULL;
+        }
         delete temp;
         return x;
     }
 };
 
-// Queue using two stacks
-class Queue
+// Stack using two queues
+class Stack
 {
-    Stack s1, s2;
+    Queue q1, q2;
 
 public:
-    void enqueue(int x)
+    void push(int x)
     {
-        s1.push(x);
+        q2.enqueue(x);
+        // move old elements behind the new element
+        while (!q1.isEmpty())
+        {
+            q2.enqueue(q1.dequeue());
+        }
+        // move everything back to q1
+        while (!q2.isEmpty())
+        {
+            q1.enqueue(q2.dequeue());
+        }
     }
 
-    int dequeue()
+    int pop()
     {
-        // if s2 is empty, move all elements from s1 to s2
-        if (s2.isEmpty())
+        if (q1.isEmpty())
         {
-            while (!s1.isEmpty())
-            {
-                s2.push(s1.pop());
-            }
-        }
-        if (s2.isEmpty())
-        {
-            cout << "Queue is empty" << endl;
+            cout << "Stack is empty" << endl;
             return -1;
         }
-        return s2.pop();
+        return q1.dequeue();
     }
 };
 
 int main()
 {
-    Queue q;
-    q.enqueue(10);
-    q.enqueue(20);
-    q.enqueue(30);
-    cout << "Dequeued: " << q.dequeue() << endl;
-    cout << "Dequeued: " << q.dequeue() << endl;
-    q.enqueue(40);
-    cout << "Dequeued: " << q.dequeue() << endl;
-    cout << "Dequeued: " << q.dequeue() << endl;
-    q.dequeue();
+    Stack s;
+    s.push(10);
+    s.push(20);
+    s.push(30);
+    cout << "Popped: " << s.pop() << endl;
+    cout << "Popped: " << s.pop() << endl;
+    s.push(40);
+    cout << "Popped: " << s.pop() << endl;
+    cout << "Popped: " << s.pop() << endl;
+    s.pop();
     return 0;
 }
